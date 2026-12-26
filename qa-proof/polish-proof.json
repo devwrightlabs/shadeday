@@ -1,0 +1,228 @@
+{
+  "viewports": {
+    "390x844": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "modalHasPiWord": true,
+      "modalHasGlyph": false,
+      "issues": [
+        "drops risky escrow",
+        "drops-tip-modal risky escrow"
+      ],
+      "layouts": [
+        {
+          "label": "home",
+          "overflowX": 0,
+          "interactiveCount": 7,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio Today’s 5-Color Drop · 2026-12-26 UTC Palettes look great as swatches — then fail in real UI & lighting. Train your color eye in 60 seconds a day, test live WCAG contrast on real mobile cards, rooms & outfits, and save palettes offline without paywa"
+        },
+        {
+          "label": "daily-summary",
+          "overflowX": 0,
+          "interactiveCount": 21,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Daily run saved offline & added to your streak. TODAY’S 5-COLOR PUZZLE Score: 7.5 / 50 2026-12-26 UTC Aegean Mist #4ACF40 → #468C8C 0.0 Moss Mist #2087B0 → #468C8C 5.9 Moss Opal #4A3A87 → #468C8C 0.0 Cedar Silk #BF5AA1 → #468C8C 0"
+        },
+        {
+          "label": "studio",
+          "overflowX": 0,
+          "interactiveCount": 41,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Palette Name Generate Analogous Complementary Triadic Split Mono Canvas #FAE4E1 Surface #EBD1C7 Primary #D15443 Accent #3ACDE0 Ink #241C1B Save to Offline Local Vault (Free) Live WCAG 2.2 Contrast Catch unreadable text pairs befor"
+        },
+        {
+          "label": "drops",
+          "overflowX": 0,
+          "interactiveCount": 21,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [
+            "escrow"
+          ],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi LIMITED DAILY DROP · 2026-12-26 UTC Pi-Stamped Studio Edition Collect today’s curated 5-role system stamped with the UTC date seal. Free to claim before 00:00 UTC. Pi-Stamped #E9E8FA #D4CEEB #414087 #91683C #1D1D24 Claim Free Drop"
+        },
+        {
+          "label": "drops-tip-modal",
+          "overflowX": 0,
+          "interactiveCount": 24,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [
+            "escrow"
+          ],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi LIMITED DAILY DROP · 2026-12-26 UTC Pi-Stamped Studio Edition Collect today’s curated 5-role system stamped with the UTC date seal. Free to claim before 00:00 UTC. Pi-Stamped #E9E8FA #D4CEEB #414087 #91683C #1D1D24 Claim Free Drop"
+        },
+        {
+          "label": "passes",
+          "overflowX": 0,
+          "interactiveCount": 10,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Pi Passes & Studio Packs One-time non-custodial Pi unlocks. Nothing here changes daily game scores. ALWAYS FREE Free Daily & Studio 0 Pi Forever Daily 5-color challenge, offline local vault, WCAG checker & basic CSS/PNG export. Sa"
+        },
+        {
+          "label": "passes-checkout-modal",
+          "overflowX": 0,
+          "interactiveCount": 11,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Pi Passes & Studio Packs One-time non-custodial Pi unlocks. Nothing here changes daily game scores. ALWAYS FREE Free Daily & Studio 0 Pi Forever Daily 5-color challenge, offline local vault, WCAG checker & basic CSS/PNG export. Sa"
+        },
+        {
+          "label": "support",
+          "overflowX": 0,
+          "interactiveCount": 14,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Support & Feedback Hub Drop a bug report, feature wish, or PegPay question directly for DevWright Labs. Send Feedback Feature Idea Bug Report Pi / PegPay Other Your feedback Submit Feedback Info Quick Answers Do I have to pay to s"
+        }
+      ]
+    },
+    "375x812": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "modalHasPiWord": true,
+      "modalHasGlyph": false,
+      "issues": [
+        "drops risky escrow",
+        "drops-tip-modal risky escrow"
+      ],
+      "layouts": [
+        {
+          "label": "home",
+          "overflowX": 0,
+          "interactiveCount": 7,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio Today’s 5-Color Drop · 2026-12-26 UTC Palettes look great as swatches — then fail in real UI & lighting. Train your color eye in 60 seconds a day, test live WCAG contrast on real mobile cards, rooms & outfits, and save palettes offline without paywa"
+        },
+        {
+          "label": "daily-summary",
+          "overflowX": 0,
+          "interactiveCount": 21,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Daily run saved offline & added to your streak. TODAY’S 5-COLOR PUZZLE Score: 7.5 / 50 2026-12-26 UTC Aegean Mist #4ACF40 → #468C8C 0.0 Moss Mist #2087B0 → #468C8C 5.9 Moss Opal #4A3A87 → #468C8C 0.0 Cedar Silk #BF5AA1 → #468C8C 0"
+        },
+        {
+          "label": "studio",
+          "overflowX": 0,
+          "interactiveCount": 41,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Palette Name Generate Analogous Complementary Triadic Split Mono Canvas #FAE4E1 Surface #EBD1C7 Primary #D15443 Accent #3ACDE0 Ink #241C1B Save to Offline Local Vault (Free) Live WCAG 2.2 Contrast Catch unreadable text pairs befor"
+        },
+        {
+          "label": "drops",
+          "overflowX": 0,
+          "interactiveCount": 21,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [
+            "escrow"
+          ],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi LIMITED DAILY DROP · 2026-12-26 UTC Pi-Stamped Studio Edition Collect today’s curated 5-role system stamped with the UTC date seal. Free to claim before 00:00 UTC. Pi-Stamped #E9E8FA #D4CEEB #414087 #91683C #1D1D24 Claim Free Drop"
+        },
+        {
+          "label": "drops-tip-modal",
+          "overflowX": 0,
+          "interactiveCount": 24,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [
+            "escrow"
+          ],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi LIMITED DAILY DROP · 2026-12-26 UTC Pi-Stamped Studio Edition Collect today’s curated 5-role system stamped with the UTC date seal. Free to claim before 00:00 UTC. Pi-Stamped #E9E8FA #D4CEEB #414087 #91683C #1D1D24 Claim Free Drop"
+        },
+        {
+          "label": "passes",
+          "overflowX": 0,
+          "interactiveCount": 10,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Pi Passes & Studio Packs One-time non-custodial Pi unlocks. Nothing here changes daily game scores. ALWAYS FREE Free Daily & Studio 0 Pi Forever Daily 5-color challenge, offline local vault, WCAG checker & basic CSS/PNG export. Sa"
+        },
+        {
+          "label": "passes-checkout-modal",
+          "overflowX": 0,
+          "interactiveCount": 11,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Pi Passes & Studio Packs One-time non-custodial Pi unlocks. Nothing here changes daily game scores. ALWAYS FREE Free Daily & Studio 0 Pi Forever Daily 5-color challenge, offline local vault, WCAG checker & basic CSS/PNG export. Sa"
+        },
+        {
+          "label": "support",
+          "overflowX": 0,
+          "interactiveCount": 14,
+          "smallTargets": [],
+          "piGlyphs": 0,
+          "dollarPrices": 0,
+          "dollarSigns": 0,
+          "signInWithPiCount": 1,
+          "riskyPhrases": [],
+          "sample": "ShadeDay Color Memory & Studio 1d Sign in with Pi Support & Feedback Hub Drop a bug report, feature wish, or PegPay question directly for DevWright Labs. Send Feedback Feature Idea Bug Report Pi / PegPay Other Your feedback Submit Feedback Info Quick Answers Do I have to pay to s"
+        }
+      ]
+    }
+  }
+}

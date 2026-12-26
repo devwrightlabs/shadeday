@@ -1,0 +1,9 @@
+name = "shadeday-app"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-01"
+
+# PegPay Service Binding (PEGPAY -> pi-gateway). Live Pi price via
+# env.PEGPAY.fetch("https://pegpay.internal/v1/dashboard/price").
+[[services]]
+binding = "PEGPAY"
+service = "pi-gateway"

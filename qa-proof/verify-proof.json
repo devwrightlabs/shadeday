@@ -1,0 +1,106 @@
+{
+  "390x844": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "signInBtnCount": 1,
+    "forbiddenInputs": 0,
+    "summaryHeading": "Score: 7.5 / 50",
+    "emptyVaultVisible": true,
+    "savedCountText": true,
+    "claimedVisible": true,
+    "modalPegPayVisible": true,
+    "hasDollarSign": false,
+    "hasPegPayAttr": true,
+    "supportSaved": true,
+    "layouts": [
+      {
+        "label": "home",
+        "overflowX": 0,
+        "interactiveCount": 7,
+        "smallTargets": []
+      },
+      {
+        "label": "daily-summary",
+        "overflowX": 0,
+        "interactiveCount": 21,
+        "smallTargets": []
+      },
+      {
+        "label": "studio",
+        "overflowX": 0,
+        "interactiveCount": 36,
+        "smallTargets": []
+      },
+      {
+        "label": "drops",
+        "overflowX": 0,
+        "interactiveCount": 24,
+        "smallTargets": []
+      },
+      {
+        "label": "passes",
+        "overflowX": 0,
+        "interactiveCount": 10,
+        "smallTargets": []
+      },
+      {
+        "label": "support",
+        "overflowX": 0,
+        "interactiveCount": 13,
+        "smallTargets": []
+      }
+    ]
+  },
+  "375x812": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "signInBtnCount": 1,
+    "forbiddenInputs": 0,
+    "summaryHeading": "Score: 7.5 / 50",
+    "emptyVaultVisible": true,
+    "savedCountText": true,
+    "claimedVisible": true,
+    "modalPegPayVisible": true,
+    "hasDollarSign": false,
+    "hasPegPayAttr": true,
+    "supportSaved": true,
+    "layouts": [
+      {
+        "label": "home",
+        "overflowX": 0,
+        "interactiveCount": 7,
+        "smallTargets": []
+      },
+      {
+        "label": "daily-summary",
+        "overflowX": 0,
+        "interactiveCount": 21,
+        "smallTargets": []
+      },
+      {
+        "label": "studio",
+        "overflowX": 0,
+        "interactiveCount": 36,
+        "smallTargets": []
+      },
+      {
+        "label": "drops",
+        "overflowX": 0,
+        "interactiveCount": 24,
+        "smallTargets": []
+      },
+      {
+        "label": "passes",
+        "overflowX": 0,
+        "interactiveCount": 10,
+        "smallTargets": []
+      },
+      {
+        "label": "support",
+        "overflowX": 0,
+        "interactiveCount": 13,
+        "smallTargets": []
+      }
+    ]
+  }
+}
