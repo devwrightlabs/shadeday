@@ -97,3 +97,25 @@ describe('Distinct-fix toast counts clashes the same way as the warning list', (
     assert.doesNotMatch(src, /countCollapsedIndexPairs/);
   });
 });
+
+describe('Distinct-fix toast names the scope when one color-vision type is selected', () => {
+  it('says "across all color-vision types" when the list is filtered to one type', () => {
+    for (const type of ['protanopia', 'deuteranopia', 'tritanopia'] as const) {
+      const toast = distinctFixToast('Accent #A → #B', 3, 0, type);
+      assert.match(toast, /3 clashes are still there across all color-vision types\./);
+      assert.match(distinctFixToast('Accent #A → #B', 1, 1, type), /1 clash is still there across all color-vision types\./);
+    }
+  });
+
+  it('keeps the existing wording when every color-vision type is shown', () => {
+    assert.match(distinctFixToast('Accent #A → #B', 2, 1), /2 clashes are still there\. Unlock/);
+    assert.match(distinctFixToast('Accent #A → #B', 2, 1, 'normal'), /2 clashes are still there\. Unlock/);
+    assert.doesNotMatch(distinctFixToast('Accent #A → #B', 2, 1, 'normal'), /across all color-vision types/);
+    assert.doesNotMatch(distinctFixToast('Accent #A → #B', 0, 0, 'protanopia'), /across all color-vision types/);
+  });
+
+  it('passes the selected color-vision type from the studio to the toast', () => {
+    const src = readFileSync(new URL('../pages/StudioPage.tsx', import.meta.url), 'utf8');
+    assert.match(src, /distinctFixToast\(summary, remaining, lockedCount, cvd\)/);
+  });
+});

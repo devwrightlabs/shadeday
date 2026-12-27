@@ -31,7 +31,12 @@ export function clearStaleDistinctUndo(undo: DistinctUndo | null, current: Swatc
   return undo !== null && undo.after !== current ? null : undo;
 }
 
-export function distinctFixToast(summary: string, remainingClashes: number, lockedCount: number): string {
+export function distinctFixToast(
+  summary: string,
+  remainingClashes: number,
+  lockedCount: number,
+  selectedVision: 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' = 'normal'
+): string {
   if (remainingClashes <= 0) {
     return 'Made the colors distinct: ' + summary + '. Tap Undo to go back.';
   }
@@ -39,5 +44,5 @@ export function distinctFixToast(summary: string, remainingClashes: number, lock
   const hint = lockedCount > 0
     ? ' Unlock a swatch or adjust one by hand.'
     : ' Adjust a swatch by hand.';
-  return 'Changed ' + summary + ', but not every clash could be fixed: ' + left + ' still there.' + hint + ' Tap Undo to go back.';
+  return 'Changed ' + summary + ', but not every clash could be fixed: ' + left + ' still there' + (selectedVision === 'normal' ? '' : ' across all color-vision types') + '.' + hint + ' Tap Undo to go back.';
 }
