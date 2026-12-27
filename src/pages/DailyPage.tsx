@@ -34,6 +34,7 @@ import {
   ShadeDayState,
 } from '../utils/storage';
 import { SuccessBanner } from '../components/StateViews';
+import { FriendStreakCard } from '../components/FriendStreakCard';
 
 interface DailyPageProps {
   user: PiSessionUser | null;
@@ -626,6 +627,12 @@ export function DailyPage({
           </div>
         )}
       </section>
+
+      <FriendStreakCard
+        myDates={Object.keys(state.dailyRuns)}
+        today={todayStr}
+        defaultName={user?.username ? '@' + user.username : ''}
+      />
 
       {/* Pi-Verified Creative Practice Streak Badges */}
       <section className="rounded-2xl border border-[#E7E2DA] bg-white p-4 space-y-3">
