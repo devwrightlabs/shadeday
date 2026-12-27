@@ -12,6 +12,8 @@ import {
   QUOTE_TTL_MS,
 } from '../utils/pegpay.ts';
 import {
+  buildEmojiGridShare,
+  emojiForRoundScore,
   exportCssVariables,
   exportFigmaJsonTokens,
   exportHexList,
@@ -135,5 +137,33 @@ describe('paletteExport', () => {
 
     const hexes = exportHexList(sample);
     assert.ok(hexes.includes('Canvas: #FAF8F5'));
+  });
+});
+
+describe('Daily Color Challenge share', () => {
+  it('builds a color emoji grid with score and shadeday-app.pages.dev', () => {
+    assert.equal(emojiForRoundScore(9.4), '🟩');
+    assert.equal(emojiForRoundScore(7.2), '🟨');
+    assert.equal(emojiForRoundScore(5.1), '🟧');
+    assert.equal(emojiForRoundScore(3), '🟥');
+    const text = buildEmojiGridShare({
+      dateStr: '2026-12-26',
+      totalScore: 41.5,
+      rounds: [{ score: 9.5 }, { score: 8 }, { score: 6 }, { score: 4 }, { score: 10 }],
+    });
+    assert.equal(
+      text,
+      ['ShadeDay Daily Color Challenge · 2026-12-26', '41.5/50', '🟩🟨🟧🟥🟩', 'shadeday-app.pages.dev'].join('\n'),
+    );
+    assert.equal(text.includes('\u03c0'), false);
+  });
+
+  it('prints shadeday-app.pages.dev on the downloadable share PNG renderer', () => {
+    const srcText = fs.readFileSync(
+      path.join(path.dirname(fileURLToPath(import.meta.url)), '../utils/paletteExport.ts'),
+      'utf8',
+    );
+    assert.match(srcText, /shadeday-app\.pages\.dev/);
+    assert.equal(srcText.includes('\u03c0'), false);
   });
 });
