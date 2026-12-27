@@ -509,7 +509,7 @@ export function StudioPage({
           // Match the warning list: one entry per distinct color pair and color-vision type.
           const remaining = findCollapsedPairs(after.map((sw) => sw.hex)).length;
           const lockedCount = after.filter((sw) => sw.locked).length;
-          setToast(distinctFixToast(summary, remaining, lockedCount));
+          setToast(distinctFixToast(summary, remaining, lockedCount, cvd));
         }}
       />
 
