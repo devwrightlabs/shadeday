@@ -74,6 +74,7 @@ export function StudioPage({
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cvd, setCvd] = useState<CvdType>('normal');
+  const [cvdUndo, setCvdUndo] = useState<SwatchItem[] | null>(null);
 
   const applyHarmony = (baseHex: string, mode: HarmonyMode) => {
     const fresh = generateHarmony(baseHex, mode);
@@ -474,9 +475,20 @@ export function StudioPage({
         swatches={swatches}
         value={cvd}
         onChange={setCvd}
-        onApplyFix={(index, hex) => {
-          updateSwatchHex(index, hex);
-          setToast('Updated ' + (swatches[index]?.role ?? 'swatch') + ' to ' + hex + ' so the colors stay distinct.');
+        canUndo={cvdUndo !== null}
+        onUndo={() => {
+          if (!cvdUndo) return;
+          setSwatches(cvdUndo);
+          setCvdUndo(null);
+          setToast('Restored the colors from before “Make them distinct”.');
+        }}
+        onApplyFix={(hexes, changes) => {
+          setCvdUndo(swatches);
+          setSwatches((prev) => prev.map((sw, i) => (hexes[i] ? { ...sw, hex: hexes[i].toUpperCase() } : sw)));
+          const summary = changes
+            .map((c) => (swatches[c.index]?.role ?? 'Swatch ' + (c.index + 1)) + ' ' + c.from + ' → ' + c.to)
+            .join(', ');
+          setToast('Made the colors distinct: ' + summary + '. Tap Undo to go back.');
         }}
       />
 

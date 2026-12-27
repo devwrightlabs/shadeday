@@ -131,3 +131,126 @@ export function suggestDistinguishableFix(aHex: string, bHex: string, type: Excl
   }
   return null;
 }
+
+// ─── One-tap fix for every clash ─────────────────────────────────────────────
+
+const CVD_TYPES = ['protanopia', 'deuteranopia', 'tritanopia'] as const;
+
+/** Number of swatch pairs (by index) that collapse under any CVD type. Unlike findCollapsedPairs, duplicates count separately. */
+export function countCollapsedIndexPairs(hexes: string[]): number {
+  let n = 0;
+  for (const type of CVD_TYPES) {
+    for (let i = 0; i < hexes.length; i++) {
+      for (let j = i + 1; j < hexes.length; j++) {
+        if (deltaE(hexes[i], hexes[j]) < CVD_COLLAPSE_DELTA_E) continue;
+        if (deltaE(simulateCvd(hexes[i], type), simulateCvd(hexes[j], type)) < CVD_COLLAPSE_DELTA_E) n++;
+      }
+    }
+  }
+  return n;
+}
+
+function hexRgb(hex: string): [number, number, number] {
+  return parseHex(hex);
+}
+
+function rgbToHsl([r0, g0, b0]: [number, number, number]): [number, number, number] {
+  const r = r0 / 255, g = g0 / 255, b = b0 / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+
+function hslToRgb([h0, s, l]: [number, number, number]): number[] {
+  const h = (((h0 % 360) + 360) % 360) / 360;
+  if (s === 0) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = (t0: number) => {
+    let t = t0;
+    if (t < 0) t += 1;
+    if (t > 1) t -= 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+
+function fixCandidates(hex: string): string[] {
+  const [h, s, l] = rgbToHsl(hexRgb(hex));
+  const out: string[] = [];
+  for (const dl of [0.06, -0.06, 0.12, -0.12, 0.18, -0.18, 0.26, -0.26, 0.34, -0.34, 0.44, -0.44]) {
+    const nl = Math.max(0.04, Math.min(0.96, l + dl));
+    if (Math.abs(nl - l) < 0.02) continue;
+    out.push(rgbToHexArr(hslToRgb([h, s, nl])));
+  }
+  for (const dh of [20, -20, 40, -40, 60, -60]) {
+    out.push(rgbToHexArr(hslToRgb([h + dh, Math.max(s, 0.35), l])));
+    out.push(rgbToHexArr(hslToRgb([h + dh, Math.max(s, 0.35), Math.min(0.9, l + 0.15)])));
+    out.push(rgbToHexArr(hslToRgb([h + dh, Math.max(s, 0.35), Math.max(0.1, l - 0.15)])));
+  }
+  const upper = hex.toUpperCase();
+  return [...new Set(out)].filter((c) => c !== upper);
+}
+
+export interface ResolveAllResult {
+  hexes: string[];
+  changes: { index: number; from: string; to: string }[];
+  resolved: boolean;
+}
+
+/**
+ * Resolve every color-vision clash in one tap. Repeatedly adjusts the swatch whose change
+ * removes the most clashing pairs (later roles preferred on ties, smaller shifts preferred
+ * after that) until no pair collapses under protanopia, deuteranopia, or tritanopia.
+ * Locked swatches are never changed.
+ */
+export function resolveAllCollapsedPairs(hexes: string[], locked: boolean[] = []): ResolveAllResult {
+  const original = hexes.map((h) => h.toUpperCase());
+  const current = [...original];
+  const changed = new Set<number>();
+  const rgbDist = (a: string, b: string) => {
+    const x = hexRgb(a), y = hexRgb(b);
+    return Math.sqrt((x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2);
+  };
+  for (let step = 0; step < 12; step++) {
+    const before = countCollapsedIndexPairs(current);
+    if (before === 0) break;
+    let best: { next: string[]; index: number; after: number; changedCount: number; cost: number } | null = null;
+    for (let i = current.length - 1; i >= 0; i--) {
+      if (locked[i]) continue;
+      for (const cand of fixCandidates(current[i])) {
+        const next = [...current];
+        next[i] = cand;
+        const after = countCollapsedIndexPairs(next);
+        if (after >= before) continue;
+        const changedCount = changed.has(i) ? changed.size : changed.size + 1;
+        const cost = rgbDist(original[i], cand);
+        if (
+          !best ||
+          after < best.after ||
+          (after === best.after && changedCount < best.changedCount) ||
+          (after === best.after && changedCount === best.changedCount && cost < best.cost)
+        ) {
+          best = { next, index: i, after, changedCount, cost };
+        }
+      }
+    }
+    if (!best) break;
+    changed.add(best.index);
+    current.splice(0, current.length, ...best.next);
+  }
+  const changes = current
+    .map((h, i) => ({ index: i, from: original[i], to: h }))
+    .filter((c) => c.from !== c.to);
+  return { hexes: current, changes, resolved: countCollapsedIndexPairs(current) === 0 };
+}
