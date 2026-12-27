@@ -21,6 +21,7 @@ import {
   scoreColorMatch,
 } from '../utils/colorEngine';
 import {
+  buildEmojiGridShare,
   CARD_THEMES,
   CardThemeId,
   renderShareCardDataUrl,
@@ -78,6 +79,7 @@ export function DailyPage({
     existingRun ? existingRun.rounds : []
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedEmoji, setCopiedEmoji] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -177,6 +179,41 @@ export function DailyPage({
     setCopiedLink(true);
     setStatusMsg('Friend challenge link copied — works outside Pi Browser too!');
     setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+
+  const handleCopyEmojiGrid = async () => {
+    const text = buildEmojiGridShare({
+      dateStr: activeDate,
+      totalScore,
+      rounds: completedRounds,
+    });
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      area.remove();
+    }
+    if (!copied) {
+      setStatusMsg('Could not copy the emoji grid. Try again.');
+      return;
+    }
+    setCopiedEmoji(true);
+    setStatusMsg('Emoji grid copied.');
+    setTimeout(() => setCopiedEmoji(false), 2000);
   };
 
   const handleOpenInStudio = () => {
@@ -527,7 +564,7 @@ export function DailyPage({
                 className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#171513] px-3 text-xs font-bold text-[#FAF8F5]"
               >
                 <Download className="h-4 w-4" />
-                PNG Card
+                Download PNG
               </button>
               <button
                 type="button"
@@ -546,6 +583,15 @@ export function DailyPage({
             >
               <Palette className="h-4 w-4" />
               Open Today’s 5 Shades in Contrast Studio
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyEmojiGrid()}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#D8D0C5] bg-white px-4 text-xs font-bold text-[#171513]"
+            >
+              {copiedEmoji ? <Check className="h-4 w-4 text-[#2A8C82]" /> : <Share2 className="h-4 w-4" />}
+              {copiedEmoji ? 'Copied' : 'Copy Emoji Grid'}
             </button>
           </div>
         )}

@@ -194,7 +194,11 @@ export function renderShareCardDataUrl(options: {
     ? `Pi-Verified Streak: ${options.streakCount}d`
     : 'Play today’s 5-color puzzle';
   const handle = options.piUsername ? `@${options.piUsername} · ` : '';
-  ctx.fillText(`${handle}${badge} · ShadeDay by DevWright Labs`, 48, 932);
+  ctx.fillText(`${handle}${badge} · ShadeDay by DevWright Labs`, 48, 928);
+
+  ctx.fillStyle = theme.accent;
+  ctx.font = '700 20px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('shadeday-app.pages.dev', 48, 956);
 
   return canvas.toDataURL('image/png');
 }
@@ -237,4 +241,25 @@ export function renderSwatchSheetDataUrl(paletteName: string, swatches: SwatchIt
   });
 
   return canvas.toDataURL('image/png');
+}
+
+export function emojiForRoundScore(score: number): string {
+  if (score >= 9) return '🟩';
+  if (score >= 7) return '🟨';
+  if (score >= 5) return '🟧';
+  return '🟥';
+}
+
+export function buildEmojiGridShare(options: {
+  dateStr: string;
+  totalScore: number;
+  rounds: { score: number }[];
+}): string {
+  const grid = options.rounds.map((round) => emojiForRoundScore(round.score)).join('');
+  return [
+    'ShadeDay Daily Color Challenge · ' + options.dateStr,
+    options.totalScore.toFixed(1) + '/50',
+    grid,
+    'shadeday-app.pages.dev',
+  ].join('\n');
 }
