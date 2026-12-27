@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bookmark,
@@ -32,7 +32,15 @@ import {
 import { SavedPalette, ShadeDayState } from '../utils/storage';
 import { PhotoPalettePicker } from '../components/PhotoPalettePicker';
 import { ColorBlindPreview } from '../components/ColorBlindPreview';
-import { simulateCvd, type CvdType } from '../utils/colorBlindness';
+import { countCollapsedIndexPairs, simulateCvd, type CvdType } from '../utils/colorBlindness';
+import {
+  canUndoDistinct,
+  clearStaleDistinctUndo,
+  distinctFixToast,
+  rememberDistinctFix,
+  undoDistinct,
+  type DistinctUndo,
+} from '../utils/distinctUndo';
 import { EmptyStateCard, SuccessBanner } from '../components/StateViews';
 
 interface StudioPageProps {
@@ -74,6 +82,13 @@ export function StudioPage({
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [cvd, setCvd] = useState<CvdType>('normal');
+  const [cvdUndo, setCvdUndo] = useState<DistinctUndo | null>(null);
+
+  // Any palette change after the fix (edit, lock, generate, photo, loading a saved palette)
+  // makes a new swatches array, so the undo snapshot is cleared and Undo cannot overwrite it.
+  useEffect(() => {
+    setCvdUndo((undo) => clearStaleDistinctUndo(undo, swatches));
+  }, [swatches]);
 
   const applyHarmony = (baseHex: string, mode: HarmonyMode) => {
     const fresh = generateHarmony(baseHex, mode);
@@ -474,9 +489,26 @@ export function StudioPage({
         swatches={swatches}
         value={cvd}
         onChange={setCvd}
-        onApplyFix={(index, hex) => {
-          updateSwatchHex(index, hex);
-          setToast('Updated ' + (swatches[index]?.role ?? 'swatch') + ' to ' + hex + ' so the colors stay distinct.');
+        canUndo={canUndoDistinct(cvdUndo, swatches)}
+        onUndo={() => {
+          if (!canUndoDistinct(cvdUndo, swatches)) {
+            setCvdUndo(null);
+            return;
+          }
+          setSwatches(undoDistinct(cvdUndo, swatches));
+          setCvdUndo(null);
+          setToast('Restored the colors from before “Make them distinct”.');
+        }}
+        onApplyFix={(hexes, changes) => {
+          const after = swatches.map((sw, i) => (hexes[i] ? { ...sw, hex: hexes[i].toUpperCase() } : sw));
+          setCvdUndo(rememberDistinctFix(swatches, after));
+          setSwatches(after);
+          const summary = changes
+            .map((c) => (swatches[c.index]?.role ?? 'Swatch ' + (c.index + 1)) + ' ' + c.from + ' → ' + c.to)
+            .join(', ');
+          const remaining = countCollapsedIndexPairs(after.map((sw) => sw.hex));
+          const lockedCount = after.filter((sw) => sw.locked).length;
+          setToast(distinctFixToast(summary, remaining, lockedCount));
         }}
       />
 

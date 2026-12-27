@@ -3,6 +3,10 @@
  * The image is decoded and sampled on a small canvas in the browser; nothing is uploaded.
  */
 
+import { PALETTE_MAX_EDGE_PX, PALETTE_MAX_PIXELS, checkImageFileDimensions } from './imageDimensions';
+
+export class ImageTooLargeError extends Error {}
+
 export const PALETTE_SAMPLE_EDGE = 96;
 export const PALETTE_MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const PALETTE_COLOR_COUNT = 5;
@@ -110,6 +114,8 @@ export function extractPaletteFromPixels(pixels: RgbPixel[], k = PALETTE_COLOR_C
 
 /** Decode a photo locally, draw it small on a canvas, and extract colors. */
 export async function extractPaletteFromImageFile(file: Blob, k = PALETTE_COLOR_COUNT): Promise<string[]> {
+  const dimCheck = await checkImageFileDimensions(file);
+  if (!dimCheck.ok) throw new ImageTooLargeError(dimCheck.reason);
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -121,6 +127,10 @@ export async function extractPaletteFromImageFile(file: Blob, k = PALETTE_COLOR_
     const w = img.naturalWidth || img.width;
     const h = img.naturalHeight || img.height;
     if (!w || !h) throw new Error('decode');
+    // Header could not be read (unknown format): still refuse huge decoded images before drawing.
+    if (w * h > PALETTE_MAX_PIXELS || Math.max(w, h) > PALETTE_MAX_EDGE_PX) {
+      throw new ImageTooLargeError('That photo is ' + w + '×' + h + ' pixels, too large to open safely on a phone. Choose a photo under 40 MP.');
+    }
     const scale = Math.min(1, PALETTE_SAMPLE_EDGE / Math.max(w, h));
     const cw = Math.max(1, Math.round(w * scale));
     const ch = Math.max(1, Math.round(h * scale));

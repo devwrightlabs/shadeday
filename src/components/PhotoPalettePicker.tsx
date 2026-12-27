@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
-import { assignStudioRoles, extractPaletteFromImageFile, validatePaletteImage } from '../utils/photoPalette';
+import { ImageTooLargeError, assignStudioRoles, extractPaletteFromImageFile, validatePaletteImage } from '../utils/photoPalette';
+import { checkImageFileDimensions } from '../utils/imageDimensions';
 
 interface PhotoPalettePickerProps {
   onPalette: (swatches: { role: string; hex: string }[], previewUrl: string) => void;
@@ -12,12 +13,28 @@ export function PhotoPalettePicker({ onPalette }: PhotoPalettePickerProps) {
   const [error, setError] = useState<string | null>(null);
   const [colors, setColors] = useState<string[]>([]);
   const [preview, setPreview] = useState<string | null>(null);
+  const previewRef = useRef<string | null>(null);
+
+  // Release the preview image memory when the picker leaves the screen.
+  useEffect(() => {
+    return () => {
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+      previewRef.current = null;
+    };
+  }, []);
 
   async function handleFile(file: File | undefined) {
     setError(null);
     const check = validatePaletteImage(file);
     if (!check.ok) {
       setError(check.reason);
+      return;
+    }
+    // Reject huge photos from their header before the browser decodes them.
+    const dims = await checkImageFileDimensions(file as File);
+    if (!dims.ok) {
+      setError(dims.reason);
+      if (inputRef.current) inputRef.current.value = '';
       return;
     }
     setStatus('working');
@@ -28,12 +45,13 @@ export function PhotoPalettePicker({ onPalette }: PhotoPalettePickerProps) {
         return;
       }
       setColors(hexes);
-      if (preview) URL.revokeObjectURL(preview);
+      if (previewRef.current) URL.revokeObjectURL(previewRef.current);
       const url = URL.createObjectURL(file as File);
+      previewRef.current = url;
       setPreview(url);
       onPalette(assignStudioRoles(hexes), url);
-    } catch {
-      setError('This browser could not open that photo. Try a JPG or PNG.');
+    } catch (err) {
+      setError(err instanceof ImageTooLargeError ? err.message : 'This browser could not open that photo. Try a JPG or PNG.');
     } finally {
       setStatus('idle');
       if (inputRef.current) inputRef.current.value = '';
