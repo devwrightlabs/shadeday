@@ -93,7 +93,8 @@ describe('Distinct-fix toast counts clashes the same way as the warning list', (
 
   it('wires the studio toast to the warning-list count', () => {
     const src = readFileSync(new URL('../pages/StudioPage.tsx', import.meta.url), 'utf8');
-    assert.match(src, /remaining = findCollapsedPairs\(/);
+    assert.match(src, /remainingWarnings = findCollapsedPairs\(/);
+    assert.match(src, /remaining = remainingWarnings\.length/);
     assert.doesNotMatch(src, /countCollapsedIndexPairs/);
   });
 });
@@ -116,6 +117,6 @@ describe('Distinct-fix toast names the scope when one color-vision type is selec
 
   it('passes the selected color-vision type from the studio to the toast', () => {
     const src = readFileSync(new URL('../pages/StudioPage.tsx', import.meta.url), 'utf8');
-    assert.match(src, /distinctFixToast\(summary, remaining, lockedCount, cvd\)/);
+    assert.match(src, /distinctFixToast\(summary, remaining, lockedCount, cvd, selectedTypeRemaining\)/);
   });
 });

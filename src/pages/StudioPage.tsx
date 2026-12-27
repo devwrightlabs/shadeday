@@ -32,6 +32,7 @@ import {
 import { SavedPalette, ShadeDayState } from '../utils/storage';
 import { PhotoPalettePicker } from '../components/PhotoPalettePicker';
 import { ColorBlindPreview } from '../components/ColorBlindPreview';
+import { ShadeLadderPanel } from '../components/ShadeLadderPanel';
 import { findCollapsedPairs, simulateCvd, type CvdType } from '../utils/colorBlindness';
 import {
   canUndoDistinct,
@@ -507,11 +508,15 @@ export function StudioPage({
             .map((c) => (swatches[c.index]?.role ?? 'Swatch ' + (c.index + 1)) + ' ' + c.from + ' → ' + c.to)
             .join(', ');
           // Match the warning list: one entry per distinct color pair and color-vision type.
-          const remaining = findCollapsedPairs(after.map((sw) => sw.hex)).length;
+          const remainingWarnings = findCollapsedPairs(after.map((sw) => sw.hex));
+          const remaining = remainingWarnings.length;
+          const selectedTypeRemaining = remainingWarnings.filter((w) => w.type === cvd).length;
           const lockedCount = after.filter((sw) => sw.locked).length;
-          setToast(distinctFixToast(summary, remaining, lockedCount, cvd));
+          setToast(distinctFixToast(summary, remaining, lockedCount, cvd, selectedTypeRemaining));
         }}
       />
+
+      <ShadeLadderPanel swatches={swatches} />
 
       {/* Instant Export */}
       <section className="rounded-3xl border border-[#E7E2DA] bg-white p-4 space-y-3">
