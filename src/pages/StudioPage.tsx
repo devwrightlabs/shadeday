@@ -30,6 +30,9 @@ import {
   renderSwatchSheetDataUrl,
 } from '../utils/paletteExport';
 import { SavedPalette, ShadeDayState } from '../utils/storage';
+import { PhotoPalettePicker } from '../components/PhotoPalettePicker';
+import { ColorBlindPreview } from '../components/ColorBlindPreview';
+import { simulateCvd, type CvdType } from '../utils/colorBlindness';
 import { EmptyStateCard, SuccessBanner } from '../components/StateViews';
 
 interface StudioPageProps {
@@ -70,6 +73,7 @@ export function StudioPage({
   const [exportTab, setExportTab] = useState<ExportTab>('css');
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [cvd, setCvd] = useState<CvdType>('normal');
 
   const applyHarmony = (baseHex: string, mode: HarmonyMode) => {
     const fresh = generateHarmony(baseHex, mode);
@@ -99,6 +103,8 @@ export function StudioPage({
     );
   };
 
+  // Mockup preview colors: real palette, or simulated for the chosen color-vision type.
+  const view = (hex: string) => simulateCvd(hex, cvd);
   const canvasHex = swatches[0]?.hex ?? '#FAF8F5';
   const surfaceHex = swatches[1]?.hex ?? '#F0EBE3';
   const primaryHex = swatches[2]?.hex ?? '#E05A47';
@@ -189,6 +195,14 @@ export function StudioPage({
   return (
     <div className="space-y-4">
       {toast && <SuccessBanner message={toast} />}
+
+      <PhotoPalettePicker
+        onPalette={(roles) => {
+          setSwatches(roles.map((r) => ({ role: r.role, hex: r.hex })));
+          setPaletteName('Photo Palette');
+          setToast('Photo colors loaded into the studio — processed on this device only.');
+        }}
+      />
 
       {/* Generator Header */}
       <section className="rounded-3xl border border-[#E7E2DA] bg-white p-4 space-y-3">
@@ -390,31 +404,31 @@ export function StudioPage({
 
         <div
           className="rounded-2xl border border-black/10 p-4 transition-all"
-          style={{ backgroundColor: canvasHex, filter: lightingFilter }}
+          style={{ backgroundColor: view(canvasHex), filter: lightingFilter }}
         >
           {previewCtx === 'ui' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold" style={{ color: inkHex }}>
+                <span className="text-xs font-extrabold" style={{ color: view(inkHex) }}>
                   Studio App Preview
                 </span>
                 <span
                   className="rounded-full px-2.5 py-0.5 text-[12px] font-bold"
-                  style={{ backgroundColor: accentHex, color: canvasHex }}
+                  style={{ backgroundColor: view(accentHex), color: view(canvasHex) }}
                 >
                   Live
                 </span>
               </div>
-              <div className="rounded-xl p-3 space-y-1.5" style={{ backgroundColor: surfaceHex }}>
-                <p className="text-xs font-bold" style={{ color: inkHex }}>
+              <div className="rounded-xl p-3 space-y-1.5" style={{ backgroundColor: view(surfaceHex) }}>
+                <p className="text-xs font-bold" style={{ color: view(inkHex) }}>
                   {paletteName}
                 </p>
-                <p className="text-[12px] opacity-80" style={{ color: inkHex }}>
+                <p className="text-[12px] opacity-80" style={{ color: view(inkHex) }}>
                   Check readability and visual balance before exporting tokens.
                 </p>
                 <span
                   className="mt-1 inline-block rounded-lg px-3 py-1.5 text-[12px] font-bold"
-                  style={{ backgroundColor: primaryHex, color: canvasHex }}
+                  style={{ backgroundColor: view(primaryHex), color: view(canvasHex) }}
                 >
                   Primary Action
                 </span>
@@ -424,13 +438,13 @@ export function StudioPage({
 
           {previewCtx === 'room' && (
             <div className="space-y-2">
-              <div className="h-20 rounded-xl p-3 flex items-end justify-between" style={{ backgroundColor: surfaceHex }}>
-                <div className="h-10 w-16 rounded-lg shadow-xs" style={{ backgroundColor: primaryHex }} />
-                <div className="h-14 w-12 rounded-t-full border-2 border-white/40" style={{ backgroundColor: accentHex }} />
-                <div className="h-8 w-10 rounded-md" style={{ backgroundColor: inkHex }} />
+              <div className="h-20 rounded-xl p-3 flex items-end justify-between" style={{ backgroundColor: view(surfaceHex) }}>
+                <div className="h-10 w-16 rounded-lg shadow-xs" style={{ backgroundColor: view(primaryHex) }} />
+                <div className="h-14 w-12 rounded-t-full border-2 border-white/40" style={{ backgroundColor: view(accentHex) }} />
+                <div className="h-8 w-10 rounded-md" style={{ backgroundColor: view(inkHex) }} />
               </div>
-              <p className="text-[12px] font-semibold" style={{ color: inkHex }}>
-                Wall ({surfaceHex}) · Sofa ({primaryHex}) · Accent Arch ({accentHex})
+              <p className="text-[12px] font-semibold" style={{ color: view(inkHex) }}>
+                Wall ({view(surfaceHex)}) · Sofa ({view(primaryHex)}) · Accent Arch ({view(accentHex)})
               </p>
             </div>
           )}
@@ -438,23 +452,33 @@ export function StudioPage({
           {previewCtx === 'outfit' && (
             <div className="flex items-center gap-3">
               <div className="flex flex-col items-center gap-1.5">
-                <div className="h-12 w-16 rounded-xl" style={{ backgroundColor: primaryHex }} title="Jacket / Top" />
-                <div className="h-12 w-14 rounded-lg" style={{ backgroundColor: inkHex }} title="Trousers" />
+                <div className="h-12 w-16 rounded-xl" style={{ backgroundColor: view(primaryHex) }} title="Jacket / Top" />
+                <div className="h-12 w-14 rounded-lg" style={{ backgroundColor: view(inkHex) }} title="Trousers" />
               </div>
-              <div className="space-y-1.5 text-[12px]" style={{ color: inkHex }}>
+              <div className="space-y-1.5 text-[12px]" style={{ color: view(inkHex) }}>
                 <p className="font-bold">Streetwear Fit Check</p>
-                <p className="opacity-85">Top: {primaryHex} · Bottom: {inkHex}</p>
+                <p className="opacity-85">Top: {view(primaryHex)} · Bottom: {view(inkHex)}</p>
                 <span
                   className="inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold"
-                  style={{ backgroundColor: accentHex, color: canvasHex }}
+                  style={{ backgroundColor: view(accentHex), color: view(canvasHex) }}
                 >
-                  Sneaker / Cap Pop: {accentHex}
+                  Sneaker / Cap Pop: {view(accentHex)}
                 </span>
               </div>
             </div>
           )}
         </div>
       </section>
+
+      <ColorBlindPreview
+        swatches={swatches}
+        value={cvd}
+        onChange={setCvd}
+        onApplyFix={(index, hex) => {
+          updateSwatchHex(index, hex);
+          setToast('Updated ' + (swatches[index]?.role ?? 'swatch') + ' to ' + hex + ' so the colors stay distinct.');
+        }}
+      />
 
       {/* Instant Export */}
       <section className="rounded-3xl border border-[#E7E2DA] bg-white p-4 space-y-3">
