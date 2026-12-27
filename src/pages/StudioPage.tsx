@@ -32,7 +32,7 @@ import {
 import { SavedPalette, ShadeDayState } from '../utils/storage';
 import { PhotoPalettePicker } from '../components/PhotoPalettePicker';
 import { ColorBlindPreview } from '../components/ColorBlindPreview';
-import { countCollapsedIndexPairs, simulateCvd, type CvdType } from '../utils/colorBlindness';
+import { findCollapsedPairs, simulateCvd, type CvdType } from '../utils/colorBlindness';
 import {
   canUndoDistinct,
   clearStaleDistinctUndo,
@@ -506,7 +506,8 @@ export function StudioPage({
           const summary = changes
             .map((c) => (swatches[c.index]?.role ?? 'Swatch ' + (c.index + 1)) + ' ' + c.from + ' → ' + c.to)
             .join(', ');
-          const remaining = countCollapsedIndexPairs(after.map((sw) => sw.hex));
+          // Match the warning list: one entry per distinct color pair and color-vision type.
+          const remaining = findCollapsedPairs(after.map((sw) => sw.hex)).length;
           const lockedCount = after.filter((sw) => sw.locked).length;
           setToast(distinctFixToast(summary, remaining, lockedCount));
         }}

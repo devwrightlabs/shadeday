@@ -1,4 +1,5 @@
 import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import type { SwatchItem } from '../utils/colorEngine.ts';
 import {
@@ -61,5 +62,38 @@ describe('Undo "Make them distinct" never overwrites later changes', () => {
     assert.match(partial, /2 clashes are still there/);
     assert.match(partial, /Unlock a swatch/);
     assert.match(distinctFixToast('Accent #A → #B', 1, 0), /1 clash is still there/);
+  });
+});
+
+describe('Distinct-fix toast counts clashes the same way as the warning list', () => {
+  it('counts a repeated color pair once per color-vision type, matching the warning list', async () => {
+    const { countCollapsedIndexPairs, findCollapsedPairs } = await import('../utils/colorBlindness.ts');
+    // The same red/green pair appears more than once by swatch index.
+    const palette = ['#D62728', '#2CA02C', '#D62728', '#2CA02C', '#171513'];
+    const warnings = findCollapsedPairs(palette);
+    const indexCount = countCollapsedIndexPairs(palette);
+    assert.ok(warnings.length > 0);
+    assert.ok(indexCount > warnings.length, 'index counting inflates repeated pairs');
+    const toast = distinctFixToast('Accent #A → #B', warnings.length, palette.length);
+    assert.match(toast, new RegExp(warnings.length + ' clash'));
+    assert.doesNotMatch(toast, new RegExp(indexCount + ' clashes'));
+  });
+
+  it('uses the warning-list length for the remaining clash count after a partial fix', async () => {
+    const { findCollapsedPairs, resolveAllCollapsedPairs } = await import('../utils/colorBlindness.ts');
+    const palette = ['#D62728', '#2CA02C', '#FF7F0E', '#D62728', '#2CA02C'];
+    const locked = palette.map(() => true);
+    const result = resolveAllCollapsedPairs(palette, locked);
+    const remainingWarnings = findCollapsedPairs(result.hexes).length;
+    assert.ok(remainingWarnings > 0);
+    const toast = distinctFixToast('no change', remainingWarnings, locked.length);
+    const expected = remainingWarnings === 1 ? '1 clash is still there' : remainingWarnings + ' clashes are still there';
+    assert.match(toast, new RegExp(expected));
+  });
+
+  it('wires the studio toast to the warning-list count', () => {
+    const src = readFileSync(new URL('../pages/StudioPage.tsx', import.meta.url), 'utf8');
+    assert.match(src, /remaining = findCollapsedPairs\(/);
+    assert.doesNotMatch(src, /countCollapsedIndexPairs/);
   });
 });
