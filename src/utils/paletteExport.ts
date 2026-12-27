@@ -263,3 +263,54 @@ export function buildEmojiGridShare(options: {
     'shadeday-app.pages.dev',
   ].join('\n');
 }
+
+export type EmojiShareOutcome = 'shared' | 'copied' | 'cancelled' | 'failed';
+
+export interface EmojiShareDeps {
+  share?: (data: ShareData) => Promise<void>;
+  writeText?: (text: string) => Promise<void>;
+}
+
+function isAbort(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'name' in err &&
+    (err as { name?: string }).name === 'AbortError'
+  );
+}
+
+/** Native share sheet for the emoji grid, with clipboard fallback. */
+export async function shareEmojiGridResult(
+  text: string,
+  deps: EmojiShareDeps = {},
+): Promise<EmojiShareOutcome> {
+  const shareFn =
+    deps.share ??
+    (typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+      ? navigator.share.bind(navigator)
+      : undefined);
+
+  if (shareFn) {
+    try {
+      await shareFn({ text });
+      return 'shared';
+    } catch (err) {
+      if (isAbort(err)) return 'cancelled';
+    }
+  }
+
+  const write =
+    deps.writeText ??
+    (typeof navigator !== 'undefined' && navigator.clipboard?.writeText
+      ? navigator.clipboard.writeText.bind(navigator.clipboard)
+      : undefined);
+
+  if (!write) return 'failed';
+  try {
+    await write(text);
+    return 'copied';
+  } catch {
+    return 'failed';
+  }
+}

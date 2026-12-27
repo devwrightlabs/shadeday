@@ -22,6 +22,7 @@ import {
 } from '../utils/colorEngine';
 import {
   buildEmojiGridShare,
+  shareEmojiGridResult,
   CARD_THEMES,
   CardThemeId,
   renderShareCardDataUrl,
@@ -80,6 +81,7 @@ export function DailyPage({
   );
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmoji, setCopiedEmoji] = useState(false);
+  const [sharedResult, setSharedResult] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -214,6 +216,24 @@ export function DailyPage({
     setCopiedEmoji(true);
     setStatusMsg('Emoji grid copied.');
     setTimeout(() => setCopiedEmoji(false), 2000);
+  };
+
+
+  const handleShareResult = async () => {
+    const text = buildEmojiGridShare({
+      dateStr: activeDate,
+      totalScore,
+      rounds: completedRounds,
+    });
+    const outcome = await shareEmojiGridResult(text);
+    if (outcome === 'cancelled') return;
+    if (outcome === 'failed') {
+      setStatusMsg('Could not share the result. Try Copy Emoji Grid.');
+      return;
+    }
+    setSharedResult(true);
+    setStatusMsg(outcome === 'shared' ? 'Result shared.' : 'Emoji grid copied.');
+    setTimeout(() => setSharedResult(false), 2000);
   };
 
   const handleOpenInStudio = () => {
@@ -585,14 +605,24 @@ export function DailyPage({
               Open Today’s 5 Shades in Contrast Studio
             </button>
 
-            <button
-              type="button"
-              onClick={() => void handleCopyEmojiGrid()}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#D8D0C5] bg-white px-4 text-xs font-bold text-[#171513]"
-            >
-              {copiedEmoji ? <Check className="h-4 w-4 text-[#2A8C82]" /> : <Share2 className="h-4 w-4" />}
-              {copiedEmoji ? 'Copied' : 'Copy Emoji Grid'}
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => void handleShareResult()}
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl bg-[#171513] px-3 text-xs font-bold text-[#FAF8F5]"
+              >
+                {sharedResult ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+                {sharedResult ? 'Shared' : 'Share Result'}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyEmojiGrid()}
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[#D8D0C5] bg-white px-3 text-xs font-bold text-[#171513]"
+              >
+                {copiedEmoji ? <Check className="h-4 w-4 text-[#2A8C82]" /> : <Share2 className="h-4 w-4" />}
+                {copiedEmoji ? 'Copied' : 'Copy Emoji Grid'}
+              </button>
+            </div>
           </div>
         )}
       </section>

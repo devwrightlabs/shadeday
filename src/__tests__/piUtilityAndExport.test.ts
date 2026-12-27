@@ -13,6 +13,7 @@ import {
 } from '../utils/pegpay.ts';
 import {
   buildEmojiGridShare,
+  shareEmojiGridResult,
   emojiForRoundScore,
   exportCssVariables,
   exportFigmaJsonTokens,
@@ -165,5 +166,54 @@ describe('Daily Color Challenge share', () => {
     );
     assert.match(srcText, /shadeday-app\.pages\.dev/);
     assert.equal(srcText.includes('\u03c0'), false);
+  });
+});
+
+describe('native emoji grid share', () => {
+  it('passes the emoji grid text to navigator.share', async () => {
+    const text = buildEmojiGridShare({
+      dateStr: '2026-12-26',
+      totalScore: 42.5,
+      rounds: [{ score: 9.4 }, { score: 7.2 }],
+    });
+    const shared: { data: ShareData | null } = { data: null };
+    const outcome = await shareEmojiGridResult(text, {
+      share: async (data) => {
+        shared.data = data;
+      },
+      writeText: async () => {
+        throw new Error('clipboard should not run');
+      },
+    });
+    assert.equal(outcome, 'shared');
+    assert.equal(shared.data?.text, text);
+    assert.equal(text.includes('\u03c0'), false);
+  });
+
+  it('falls back to the clipboard when native share is unavailable', async () => {
+    let copied = '';
+    const outcome = await shareEmojiGridResult('grid', {
+      writeText: async (text) => {
+        copied = text;
+      },
+    });
+    assert.equal(outcome, 'copied');
+    assert.equal(copied, 'grid');
+  });
+
+  it('does not copy when the user cancels the share sheet', async () => {
+    let copied = false;
+    const outcome = await shareEmojiGridResult('grid', {
+      share: async () => {
+        const err = new Error('cancelled');
+        err.name = 'AbortError';
+        throw err;
+      },
+      writeText: async () => {
+        copied = true;
+      },
+    });
+    assert.equal(outcome, 'cancelled');
+    assert.equal(copied, false);
   });
 });
