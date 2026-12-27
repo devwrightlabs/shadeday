@@ -35,7 +35,8 @@ export function distinctFixToast(
   summary: string,
   remainingClashes: number,
   lockedCount: number,
-  selectedVision: 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' = 'normal'
+  selectedVision: 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia' = 'normal',
+  selectedTypeRemaining?: number
 ): string {
   if (remainingClashes <= 0) {
     return 'Made the colors distinct: ' + summary + '. Tap Undo to go back.';
@@ -44,5 +45,18 @@ export function distinctFixToast(
   const hint = lockedCount > 0
     ? ' Unlock a swatch or adjust one by hand.'
     : ' Adjust a swatch by hand.';
-  return 'Changed ' + summary + ', but not every clash could be fixed: ' + left + ' still there' + (selectedVision === 'normal' ? '' : ' across all color-vision types') + '.' + hint + ' Tap Undo to go back.';
+  return 'Changed ' + summary + ', but not every clash could be fixed: ' + left + ' still there' + (selectedVision === 'normal' ? '' : ' across all color-vision types') +
+    selectedTypeNote(selectedVision, selectedTypeRemaining) + '.' + hint + ' Tap Undo to go back.';
+}
+
+/** When one color-vision type is selected, say how many of the remaining clashes apply to it. */
+function selectedTypeNote(
+  selectedVision: 'normal' | 'protanopia' | 'deuteranopia' | 'tritanopia',
+  selectedTypeRemaining?: number
+): string {
+  if (selectedVision === 'normal' || selectedTypeRemaining === undefined || !Number.isFinite(selectedTypeRemaining)) return '';
+  const n = Math.max(0, Math.round(selectedTypeRemaining));
+  if (n === 0) return ', and none of them apply to ' + selectedVision;
+  if (n === 1) return ', and 1 of them applies to ' + selectedVision;
+  return ', and ' + n + ' of them apply to ' + selectedVision;
 }
